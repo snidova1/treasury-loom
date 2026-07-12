@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Agent-native treasury allocation on Ritual Chain"><title>Treasury Loom — Ritual</title><link rel="stylesheet" href="./styles.css"></head>
+<body>
+<canvas id="field"></canvas><div class="cursor" id="cursor"></div>
+<nav><a class="brand" href="#">TREASURY <i>LOOM</i></a><div class="chain"><span></span> RITUAL · 1979</div><button id="connect" class="small">Connect wallet</button></nav>
+<main>
+<section class="hero">
+  <div class="hero-copy"><p class="kicker">Sovereign capital, continuously woven.</p><h1>Give your<br>agent a <em>treasury.</em></h1><p class="intro">A policy-driven allocator for companies that live onchain. Set the mandate. The agent reads the market. Capital follows.</p><div class="hero-actions"><button id="launch">Launch console <b>↗</b></button><a href="#how">How it thinks ↓</a></div></div>
+  <div class="hero-orbit" id="orbit"><div class="ring r1"></div><div class="ring r2"></div><div class="core"><span>LIVE<br>MANDATE</span><strong id="heroApy">10.4%</strong><small>target yield</small></div><div class="sat s1">risk / 42</div><div class="sat s2">TEE compute</div><div class="sat s3">24h rebalance</div></div>
+</section>
+<section class="ticker"><div>RITUAL NATIVE • AUTONOMOUS COMPANIES • POLICY-BOUND CAPITAL • TEE COMPUTE YIELD • </div></section>
+<section class="console" id="console">
+  <header><div><p class="kicker">Control surface / live testnet</p><h2>Shape the mandate.</h2></div><div class="wallet"><span id="statusDot"></span><p id="wallet">READ-ONLY MODE</p><small id="block">BLOCK —</small></div></header>
+  <div class="workspace">
+    <article class="mandate">
+      <p class="label">01 / RISK APPETITE</p><div class="risk-row"><strong id="riskValue">42</strong><span>/100</span></div>
+      <input id="risk" type="range" min="0" max="100" value="42"><div class="scale"><span>Preserve</span><span>Compound</span><span>Explore</span></div>
+      <p class="label second">02 / AGENT DIRECTIVE</p><textarea id="directive" maxlength="160">Keep 30% liquid. Prefer verifiable compute revenue. Avoid strategies above 70 risk.</textarea><div class="text-meta"><span id="chars">92 / 160</span><span>encrypted for agent</span></div>
+      <button id="analyze" class="analyze"><span>Run sovereign analysis</span><b>⌁</b></button>
+    </article>
+    <article class="allocation">
+      <div class="alloc-head"><p class="label">03 / LIVE STRATEGY WEAVE</p><span id="scan">SYNCED</span></div>
+      <div id="vaults" class="vaults"><p class="loading">Reading Ritual state…</p></div>
+      <div class="decision" id="decision"><div class="decision-icon">✦</div><p><small>AGENT THESIS</small><strong id="thesis">Compute Stream leads on risk-adjusted return while preserving a liquid reserve.</strong></p><span id="confidence">92%</span></div>
+      <div class="execute-row"><div><small>AVAILABLE</small><strong id="balance">— mUSD</strong></div><button id="execute">Execute allocation <b>→</b></button></div>
+    </article>
+  </div>
+</section>
+<section class="how" id="how"><p class="kicker">Built for where Ritual is going</p><h2>Not a bot with a wallet.<br><em>An institution without an operator.</em></h2><div class="steps"><article><b>01</b><h3>Mandate</h3><p>Human intent becomes hard boundaries: liquidity, risk, sectors and cadence.</p></article><article><b>02</b><h3>Reason</h3><p>A sovereign agent evaluates verifiable onchain and TEE-derived signals.</p></article><article><b>03</b><h3>Act</h3><p>The treasury moves under policy, leaving an auditable decision trail.</p></article></div></section>
+</main>
+<footer><span>TREASURY LOOM</span><p>Ritual Testnet · Experimental assets only</p><a href="https://explorer.ritualfoundation.org" target="_blank" rel="noreferrer">Explorer ↗</a></footer>
+<div id="toast" class="toast"></div><script type="module" src="./app.js?v=2"></script></body></html>

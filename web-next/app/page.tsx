@@ -9,9 +9,9 @@ const ritual=defineChain({id:1979,name:'Ritual Testnet',nativeCurrency:{name:'RI
 const client=createPublicClient({chain:ritual,transport:http()})
 const TOKEN='0xbF3DD4bC0900919dbBF7fc2e90fF3976B0Da3A1f' as `0x${string}`
 const DATA=[
- {address:'0x48c045bF64b14Bd6A17D1292e6bE7b0D683aD305',name:'Reserve Mesh',short:'RESERVE',apy:3.9,risk:16,color:'#9eff6e',note:'liquidity reserve'},
- {address:'0xe927aD56B10EDb9129965DB3aE84C37Ee0f72859',name:'Credit Current',short:'CREDIT',apy:6.8,risk:42,color:'#ffda57',note:'agent credit market'},
- {address:'0x664d1fF15b191BB67dc84C5F7a5094DfAe2eA07E',name:'Compute Stream',short:'COMPUTE',apy:10.4,risk:71,color:'#ff6b9d',note:'compute revenue'},
+ {address:'0x48c045bF64b14Bd6A17D1292e6bE7b0D683aD305',name:'Reserve Mesh',short:'RESERVE',apy:3.9,risk:16,color:'#d9b86c',note:'liquidity reserve'},
+ {address:'0xe927aD56B10EDb9129965DB3aE84C37Ee0f72859',name:'Credit Current',short:'CREDIT',apy:6.8,risk:42,color:'#8f7cff',note:'agent credit market'},
+ {address:'0x664d1fF15b191BB67dc84C5F7a5094DfAe2eA07E',name:'Compute Stream',short:'COMPUTE',apy:10.4,risk:71,color:'#54d6ad',note:'compute revenue'},
 ] as const
 const tokenAbi=parseAbi(['function balanceOf(address) view returns (uint256)','function mint(address,uint256)','function approve(address,uint256) returns (bool)'])
 const vaultAbi=parseAbi(['function getAPY() view returns (uint256)','function deposit(uint256)','function balanceOf(address) view returns (uint256)'])
@@ -19,12 +19,12 @@ const sleep=(n:number)=>new Promise(r=>setTimeout(r,n))
 function TinyIcon({children}:{children:React.ReactNode}){return <span className="tinyIcon">{children}</span>}
 function WeaveField(){
  const ref=useRef<HTMLCanvasElement>(null)
- useEffect(()=>{const canvas=ref.current;if(!canvas)return;const ctx=canvas.getContext('2d')!;let raf=0,t=0,mx=.44,my=.5;const colors=['#ff4f8b','#ffd84d','#7cf06a','#5d74ff'];
+ useEffect(()=>{const canvas=ref.current;if(!canvas)return;const ctx=canvas.getContext('2d')!;let raf=0,t=0,mx=.44,my=.5;const colors=['#d9b86c','#f1ddae','#8f7cff','#54d6ad'];
   function resize(){const d=Math.min(devicePixelRatio,2);canvas!.width=innerWidth*d;canvas!.height=innerHeight*d;canvas!.style.width=innerWidth+'px';canvas!.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0)}
   function move(e:PointerEvent){mx=e.clientX/innerWidth;my=e.clientY/innerHeight}
   function draw(){t+=.006;ctx.clearRect(0,0,innerWidth,innerHeight);const left=72,top=58,w=Math.max(500,innerWidth-412),h=innerHeight-top;ctx.save();ctx.beginPath();ctx.rect(left,top,w,h);ctx.clip();
-   for(let n=0;n<32;n++){const lane=(n+.5)/32,base=top+lane*h;ctx.beginPath();for(let x=left;x<=left+w+12;x+=12){const proximity=Math.exp(-Math.pow((x/innerWidth-mx)*5,2));const y=base+Math.sin(x*.008+t*7+n*.43)*9+Math.sin(x*.002-t*4+n)*16+proximity*Math.sin(n*.9+t*12)*(my-.5)*90;if(x===left)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=colors[n%colors.length]+(n%4===0?'66':'25');ctx.lineWidth=n%4===0?1.5:.7;ctx.stroke()}
-   for(let n=0;n<9;n++){const p=(t*(.25+n*.015)+n*.117)%1,x=left+p*w,lane=(n*3%29+.5)/32,y=top+lane*h+Math.sin(x*.008+t*7+n*1.29)*9+Math.sin(x*.002-t*4+n*3)*16;ctx.beginPath();ctx.arc(x,y,n%3===0?3:1.8,0,Math.PI*2);ctx.fillStyle=colors[n%4];ctx.shadowColor=colors[n%4];ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}ctx.restore();raf=requestAnimationFrame(draw)}
+   ctx.globalCompositeOperation='lighter';for(let n=0;n<24;n++){const lane=(n+.5)/24,base=top+lane*h;ctx.beginPath();for(let x=left;x<=left+w+12;x+=10){const proximity=Math.exp(-Math.pow((x/innerWidth-mx)*4,2));const y=base+Math.sin(x*.007+t*7+n*.51)*14+Math.sin(x*.0018-t*4+n)*22+proximity*Math.sin(n*.9+t*12)*(my-.5)*120;if(x===left)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=colors[n%colors.length]+(n%4===0?'b8':'4d');ctx.lineWidth=n%4===0?2.8:1.15;ctx.shadowColor=colors[n%colors.length];ctx.shadowBlur=n%4===0?13:4;ctx.stroke()}
+   ctx.shadowBlur=0;for(let n=0;n<12;n++){const p=(t*(.3+n*.018)+n*.093)%1,x=left+p*w,lane=(n*3%23+.5)/24,y=top+lane*h+Math.sin(x*.007+t*7+n*1.29)*14+Math.sin(x*.0018-t*4+n*3)*22;ctx.beginPath();ctx.arc(x,y,n%3===0?4.5:2.5,0,Math.PI*2);ctx.fillStyle=colors[n%4];ctx.shadowColor=colors[n%4];ctx.shadowBlur=22;ctx.fill()}ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.restore();raf=requestAnimationFrame(draw)}
   resize();addEventListener('resize',resize);addEventListener('pointermove',move);draw();return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',move)}},[])
  return <canvas ref={ref} className="weaveField" aria-hidden="true"/>
 }

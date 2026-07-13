@@ -1,0 +1,8 @@
+{
+  "task": "obsidian-treasury-performance",
+  "build": "npm run build",
+  "build_exit_code": 0,
+  "production_smoke": "curl http://127.0.0.1:3111/ -> HTTP 200; Treasury Loom HTML present",
+  "static_eval": "PASS: 30 FPS cap, DPR <= 1.25, no pointer React state, no additive per-fiber blend, no 22px fiber glow, filter-layer overrides present",
+  "negative_eval": "PASS: replacing the 30 FPS guard with now-last<0 causes the evaluator assertion to fail"
+}

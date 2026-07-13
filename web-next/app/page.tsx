@@ -17,6 +17,17 @@ const tokenAbi=parseAbi(['function balanceOf(address) view returns (uint256)','f
 const vaultAbi=parseAbi(['function getAPY() view returns (uint256)','function deposit(uint256)','function balanceOf(address) view returns (uint256)'])
 const sleep=(n:number)=>new Promise(r=>setTimeout(r,n))
 function TinyIcon({children}:{children:React.ReactNode}){return <span className="tinyIcon">{children}</span>}
+function WeaveField(){
+ const ref=useRef<HTMLCanvasElement>(null)
+ useEffect(()=>{const canvas=ref.current;if(!canvas)return;const ctx=canvas.getContext('2d')!;let raf=0,t=0,mx=.44,my=.5;const colors=['#ff4f8b','#ffd84d','#7cf06a','#5d74ff'];
+  function resize(){const d=Math.min(devicePixelRatio,2);canvas!.width=innerWidth*d;canvas!.height=innerHeight*d;canvas!.style.width=innerWidth+'px';canvas!.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0)}
+  function move(e:PointerEvent){mx=e.clientX/innerWidth;my=e.clientY/innerHeight}
+  function draw(){t+=.006;ctx.clearRect(0,0,innerWidth,innerHeight);const left=72,top=58,w=Math.max(500,innerWidth-412),h=innerHeight-top;ctx.save();ctx.beginPath();ctx.rect(left,top,w,h);ctx.clip();
+   for(let n=0;n<32;n++){const lane=(n+.5)/32,base=top+lane*h;ctx.beginPath();for(let x=left;x<=left+w+12;x+=12){const proximity=Math.exp(-Math.pow((x/innerWidth-mx)*5,2));const y=base+Math.sin(x*.008+t*7+n*.43)*9+Math.sin(x*.002-t*4+n)*16+proximity*Math.sin(n*.9+t*12)*(my-.5)*90;if(x===left)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=colors[n%colors.length]+(n%4===0?'66':'25');ctx.lineWidth=n%4===0?1.5:.7;ctx.stroke()}
+   for(let n=0;n<9;n++){const p=(t*(.25+n*.015)+n*.117)%1,x=left+p*w,lane=(n*3%29+.5)/32,y=top+lane*h+Math.sin(x*.008+t*7+n*1.29)*9+Math.sin(x*.002-t*4+n*3)*16;ctx.beginPath();ctx.arc(x,y,n%3===0?3:1.8,0,Math.PI*2);ctx.fillStyle=colors[n%4];ctx.shadowColor=colors[n%4];ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}ctx.restore();raf=requestAnimationFrame(draw)}
+  resize();addEventListener('resize',resize);addEventListener('pointermove',move);draw();return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',move)}},[])
+ return <canvas ref={ref} className="weaveField" aria-hidden="true"/>
+}
 export default function Home(){
  const [risk,setRisk]=useState(42),[selected,setSelected]=useState(1),[account,setAccount]=useState<`0x${string}`|null>(null),[block,setBlock]=useState<bigint|null>(null),[balance,setBalance]=useState<bigint>(0n),[status,setStatus]=useState('Policy ready'),[working,setWorking]=useState(false),[copied,setCopied]=useState(''),[pulse,setPulse]=useState({x:50,y:50})
  const shell=useRef<HTMLElement>(null)
@@ -31,7 +42,7 @@ export default function Home(){
  async function execute(){if(!account){await connect();return}if(!window.ethereum)return;setWorking(true);try{const wallet=createWalletClient({chain:ritual,transport:custom(window.ethereum),account});let amount=balance;if(amount===0n){setStatus('Minting test mUSD');const h=await wallet.writeContract({address:TOKEN,abi:tokenAbi,functionName:'mint',args:[account,parseUnits('1000',6)]});await client.waitForTransactionReceipt({hash:h});amount=parseUnits('1000',6);setBalance(amount)}setStatus(`Opening route to ${DATA[selected].name}`);const a=await wallet.writeContract({address:TOKEN,abi:tokenAbi,functionName:'approve',args:[DATA[selected].address as `0x${string}`,amount]});await client.waitForTransactionReceipt({hash:a});setStatus('Capital in motion');const d=await wallet.writeContract({address:DATA[selected].address as `0x${string}`,abi:vaultAbi,functionName:'deposit',args:[amount]});await client.waitForTransactionReceipt({hash:d});setBalance(0n);setStatus('Allocation settled ✓')}catch(e:any){setStatus(e.shortMessage||e.message||'Transaction failed')}finally{setWorking(false)}}
  function copy(text:string,key:string){navigator.clipboard.writeText(text);setCopied(key);setTimeout(()=>setCopied(''),900)}
  return <main ref={shell} className="app" onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();setPulse({x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})}} style={{'--px':pulse.x+'%','--py':pulse.y+'%'} as any}>
-  <div className="ripple"/><header>
+  <WeaveField/><div className="grain"/><div className="ripple"/><header>
    <button className="mark" onClick={()=>setStatus('Treasury Loom · policy-bound capital')}><i/><span>TL</span></button>
    <div className="crumb"><b>Treasury Loom</b><span>/</span><em>Mandate 01</em></div>
    <div className="chain"><i/>Ritual <span>{block?`#${block.toLocaleString()}`:'syncing'}</span></div>
@@ -49,7 +60,7 @@ export default function Home(){
      {DATA.map((d,i)=>{const ys=[75,220,365];return <g key={d.name}><path className="routeGhost" d={`M260 220 C 430 220, 430 ${ys[i]}, 650 ${ys[i]}`}/><motion.path key={`${selected}-${i}`} className="routeLive" d={`M260 220 C 430 220, 430 ${ys[i]}, 650 ${ys[i]}`} stroke={d.color} initial={{pathLength:0,opacity:0}} animate={{pathLength:i===selected?1:.08,opacity:i===selected?1:.14}} transition={{duration:.7,ease:'easeOut'}} filter={i===selected?'url(#glow)':''}/></g>})}
     </svg>
     <motion.button className="sourceNode" whileHover={{scale:1.03}} whileTap={{scale:.97}} onClick={()=>setStatus('Treasury state refreshed')}><span>TREASURY</span><b>{balance?Number(formatUnits(balance,6)).toLocaleString():'1,000'}</b><small>mUSD</small><i/></motion.button>
-    <div className="targets">{DATA.map((d,i)=><motion.button key={d.name} className={`strategy ${selected===i?'chosen':''}`} onClick={()=>{setSelected(i);setRisk(d.risk)}} whileHover={{x:-8}} layout>
+    <div className="targets">{DATA.map((d,i)=><motion.button key={d.name} className={`strategy ${selected===i?'chosen':''}`} style={{'--accent':d.color} as React.CSSProperties} onClick={()=>{setSelected(i);setRisk(d.risk)}} whileHover={{x:-8}} layout>
       <span className="signal" style={{background:d.color}}/><div><small>{d.short}</small><b>{d.name}</b><em>{d.note}</em></div><strong>{d.apy.toFixed(1)}<small>%</small></strong><i className="arrow">↗</i>
     </motion.button>)}</div>
     <div className="flowLabel"><span style={{background:DATA[selected].color}}/>POLICY ROUTE · {DATA[selected].short}</div>

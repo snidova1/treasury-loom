@@ -1,0 +1,1 @@
+{"name":"treasury-loom-ui","version":"2.0.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"framer-motion":"12.42.2","next":"16.2.10","react":"19.2.0","react-dom":"19.2.0","viem":"2.55.1"},"devDependencies":{"@types/react":"19.2.17"},"overrides":{"postcss":"8.5.10"}}
